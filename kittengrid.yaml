@@ -1,0 +1,47 @@
+# Starter Kittengrid config: adjust the command, port and health check to
+# match how your app starts. See https://kittengrid.com/docs
+services:
+  - name: server
+    cmd: npm
+    port: 3000
+    args:
+      - run
+      - start
+    health_check:
+      path: /
+      interval: 10
+      timeout: 3
+      retries: 3
+
+# Rails example:
+# services:
+#   - name: rails-server
+#     cmd: bundle
+#     port: 3000
+#     args:
+#       - exec
+#       - rails
+#       - server
+#       - -b
+#       - 0.0.0.0
+#     health_check:
+#       path: /up
+#       interval: 10
+#       timeout: 3
+#       retries: 3
+
+# Laravel example:
+# services:
+#   - name: laravel-server
+#     cmd: php
+#     port: 8000
+#     args:
+#       - artisan
+#       - serve
+#       - --host=0.0.0.0
+#       - --port=8000
+#     health_check:
+#       path: /up
+#       interval: 10
+#       timeout: 3
+#       retries: 3
