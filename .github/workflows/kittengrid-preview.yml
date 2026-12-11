@@ -1,0 +1,34 @@
+name: Kittengrid Preview
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+  workflow_dispatch:
+    inputs:
+      pull_request_number:
+        description: PR number to deploy (trusted PRs only)
+        required: true
+        type: string
+
+jobs:
+  kittengrid:
+    # This job runs code from the PR. Do not dispatch it for untrusted PRs.
+    if: ${{ github.event_name == 'workflow_dispatch' || (!github.event.pull_request.draft && github.event.pull_request.head.repo.full_name == github.repository) }}
+    runs-on: ubuntu-24.04
+    permissions:
+      actions: write
+      contents: read
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'workflow_dispatch' && format('refs/pull/{0}/head', inputs.pull_request_number) || github.event.pull_request.head.sha }}
+          persist-credentials: false
+      # Add project-specific steps here to install the app's dependencies
+      # and set up any required external services (such as a database or cache).
+      # Define how the app starts in kittengrid.yaml, not in this workflow.
+      - name: Preview Application
+        uses: kittengrid/actions/preview@latest
+        with:
+          api-key: ${{ secrets.KITTENGRID_API_KEY }}
+          pull-request-number: ${{ inputs.pull_request_number }}
